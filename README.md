@@ -1,81 +1,43 @@
-# Pokémon TCG Market Valuation & Combat Analytics API (v2.0)
+# Pokémon TCG Market & Combat Intelligence API (v2.0)
 
-**Author:** Ashutosh Tembhekar  
-[![GitHub](https://img.shields.io/badge/GitHub-AshutoshTembhekar-181717?style=flat&logo=github)](https://github.com/AshutoshTembhekar)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Ashutosh%20Tembhekar-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/ashutoshtembhekar/)
+[![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-v2-e92063.svg)](https://docs.pydantic.dev/)
+[![Storage](https://img.shields.io/badge/Storage-Apache%20Parquet-orange.svg)](https://parquet.apache.org/)
+[![CI](https://github.com/AshutoshTembhekar/pokemon-tcg-fde-api-v2/actions/workflows/ci.yaml/badge.svg)](https://github.com/AshutoshTembhekar/pokemon-tcg-fde-api-v2/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat&logo=fastapi&logoColor=white)
-![Pydantic v2](https://img.shields.io/badge/Pydantic-v2-E92063?style=flat&logo=pydantic&logoColor=white)
-![Apache Parquet](https://img.shields.io/badge/Apache%20Parquet-PyArrow-4A90E2?style=flat&logo=apache&logoColor=white)
-![CI/CD](https://img.shields.io/badge/GitHub%20Actions-Ruff%20%26%20Pytest-2088FF?style=flat&logo=githubactions&logoColor=white)
+🌐 **[Launch Live Market & Combat Analytics Explorer](https://ashutoshtembhekar.github.io/pokemon-tcg-fde-api-v2/)**
 
-> **Executive Summary:** A production-grade **Forward-Deployed Data Engineering (FDE)** microservice built with **FastAPI**, **Pydantic v2**, and **Apache Parquet**. Extends live TCGdex ingestion into **secondary market valuation (TCGplayer & Cardmarket)**, **rulebox mechanic classification (`ex`, `VMAX`, `VSTAR`, `V`, `GX`)**, and **combat damage efficiency analytics** persisted in columnar Parquet storage.
+A **Forward-Deployed Data Engineering (FDE)** microservice built with **FastAPI**, **Pydantic v2**, and **Apache Parquet** that transforms raw Pokémon Trading Card Game (TCG) expansion data into dual-domain **secondary-market valuation** and **competitive combat efficiency** intelligence.
 
 ---
 
-## System Architecture (v2.0)
+## System Architecture
 
 ```mermaid
 flowchart LR
-    subgraph External["Upstream Data Source"]
-        A["🌐 TCGdex Live REST API<br/>(api.tcgdex.net/v2/en)"]
-    end
-
-    subgraph Ingestion["Ingestion & Resilience Layer"]
-        B["⚙️ Async Connector<br/>(src/connector.py)"]
-        C[("📄 Raw JSON Cache<br/>(data/raw/*.json)")]
-        B <-->|"Snapshot / Fallback"| C
-    end
-
-    subgraph Quality["Validation, Pricing & Combat Enrichment"]
-        D{"🛡️ Pydantic v2 Gate<br/>(src/validator.py)"}
-        E["💎 Feature Engine<br/>ex/VMAX Tier • TCGplayer USD • DMG/Energy"]
-        F[("🚨 Quarantine Log<br/>(quarantine_log.json)")]
-    end
-
-    subgraph Storage["Columnar Lakehouse"]
-        G[("📦 Apache Parquet<br/>(data/processed/*.parquet)")]
-    end
-
-    subgraph Serving["Protected REST Analytics Layer"]
-        H["🚀 FastAPI Service v2.0<br/>(X-API-Key Protected)<br/>(src/api.py)"]
-        I1["📈 /market-leaders"]
-        I2["⚔️ /combat-leaders"]
-        I3["📊 /analytics"]
-    end
-
-    A -->|"Async HTTPX"| B
-    B -->|"Raw Card Payloads"| D
-    D -->|"Valid Schema"| E
-    D -->|"Corrupt HP / Type / Rarity"| F
-    E -->|"Normalized Table"| G
-    G -->|"Sub-250ms Queries"| H
-    F -->|"Audit Trail"| H
-    H --> I1
-    H --> I2
-    H --> I3
-
-    style A fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f8fafc
-    style B fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc
-    style D fill:#31102f,stroke:#f43f5e,stroke-width:2px,color:#f8fafc
-    style E fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#f8fafc
-    style F fill:#450a0a,stroke:#ef4444,stroke-width:2px,color:#f8fafc
-    style G fill:#0c4a6e,stroke:#38bdf8,stroke-width:2px,color:#f8fafc
-    style H fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#f8fafc
+    A["🌐 TCGdex REST API\n(api.tcgdex.net/v2/en)"] -->|Async HTTPX + Concurrency Guard| B["⚙️ Ingestion Connector\n(src/connector.py)"]
+    B -->|Offline Fallback Cache| C["📄 Raw JSON Snapshots\n(data/raw/*.json)"]
+    B -->|Raw Card + Pricing Payloads| D["🛡️ Pydantic v2 Domain Validator\n& Quarantine Gate\n(src/validator.py)"]
+    D -->|Pricing Normalization\n& Combat Ratios| E["📦 Apache Parquet Store\n(data/processed/*.parquet)"]
+    D -->|Corrupt HP, Pricing,\nor Typing| F["🚨 Quarantine Audit Log\n(quarantine_log.json)"]
+    E -->|Sub-250ms Columnar Queries| G["🚀 FastAPI Analytics Layer\n(X-API-Key Protected)\n(src/api.py)"]
+    F -->|Audit Inspection| G
+    G -->|JSON Intelligence| H["🧪 Postman Suite &\nClient Apps"]
 ```
 
 ---
 
-## Key Engineering & Analytical Capabilities
+## What Changed from v1.0 to v2.0
 
-| Capability | Module | Implementation Detail |
+| Dimension | v1.0 Baseline (`pokemon-tcg-fde-api`) | v2.0 Market & Combat Intelligence (`pokemon-tcg-fde-api-v2`) |
 | :--- | :--- | :--- |
-| **Multi-Source Market Pricing** | `src/validator.py` | Extracts live USD market prices from `pricing.tcgplayer` (`holofoil`, `normal`, `reverse-holofoil`) with automated EUR-to-USD fallback from `pricing.cardmarket.trend`. |
-| **Rulebox Mechanic Classifier** | `src/validator.py` | Regex-based domain taxonomy tagging cards into `ex`, `VMAX`, `VSTAR`, `V`, `GX`, `EX (Classic)`, or `Standard` tiers. |
-| **Combat & Energy Efficiency** | `src/validator.py` | Parses multi-attack movesets to extract `primary_attack_name`, `max_attack_damage`, `primary_attack_energy_cost`, `damage_per_hp_ratio`, and `damage_per_energy_ratio`. |
-| **Schema Contract & Quarantine** | `src/validator.py` | Enforces positive integer HP, elemental typing, and rarity classifications; isolates malformed payloads into `quarantine_log.json`. |
-| **Columnar Parquet & FastAPI** | `src/api.py` | Persists enriched datasets to Apache Parquet (`pyarrow`) and serves `X-API-Key` protected market and combat leaderboard endpoints in `< 250ms`. |
+| **Target Era** | Classic Wizards of the Coast (`base1`) | Modern Scarlet & Violet expansions (`sv03` Obsidian Flames) |
+| **Financial Layer** | None | Extracts USD/EUR market prices (`TCGplayer` holofoil/normal + `Cardmarket` fallback) & `price_per_hp_usd` |
+| **Combat Analytics** | Basic `damage_per_hp_ratio` | Extracts energy cost arrays, primary attack names, and `damage_per_energy_ratio` |
+| **Card Taxonomy** | Basic category & rarity | Automated `mechanic_tier` detection (`ex`, `VMAX`, `VSTAR`, `GX`, `Standard`) |
+| **Serving Endpoints** | `/v1/cards`, `/analytics`, `/quarantine` | Adds `/v1/sets/{set_id}/market-leaders` and `/v1/sets/{set_id}/combat-leaders` |
 
 ---
 
@@ -83,96 +45,80 @@ flowchart LR
 
 | Path | Layer | Description |
 | :--- | :--- | :--- |
-| `.github/workflows/ci.yaml` | **CI/CD** | Automated GitHub Actions workflow running Ruff static linting and Pytest on every push |
-| `src/connector.py` | **Ingestion** | Asynchronous HTTPX client fetching TCGdex expansion payloads with raw JSON snapshotting |
-| `src/validator.py` | **Quality & Pricing** | Pydantic v2 validation gate, `ex`/`VMAX`/`GX` classifier, TCGplayer/Cardmarket price parser, and quarantine router |
-| `src/api.py` | **Serving** | FastAPI v2.0 microservice exposing sync, filtered search, market valuation, and combat leaderboard routes |
-| `tests/test_api.py` | **Testing** | Automated unit and integration test suite verifying auth enforcement, `ex` pricing extraction, combat ratios, and quarantine |
-| `postman/` | **API Suite** | Portable Postman v2.1 collection and local environment configuration |
-| `data/raw/` | **Bronze Layer** | Local raw JSON snapshots (`{set_id}.json`) for deterministic offline fallback |
-| `data/processed/` | **Silver/Gold Layer** | Enriched Apache Parquet files (`{set_id}.parquet`) and `quarantine_log.json` |
-| `requirements.txt` | **Dependencies** | Pinned Python runtime and testing packages (`fastapi`, `pydantic`, `pyarrow`, `pandas`, `httpx`, `pytest`, `ruff`) |
+| `.github/workflows/ci.yaml` | **CI/CD** | Automated Ruff static analysis and Pytest execution on every push and pull request |
+| `docs/index.html` | **Live Demo** | Interactive GitHub Pages explorer for Obsidian Flames (`sv03`) valuation & rulebox queries |
+| `src/connector.py` | **Ingestion** | Asynchronous TCGdex REST client with semaphore concurrency limiting and raw JSON fallback |
+| `src/validator.py` | **Quality** | Pydantic v2 pricing normalizer, combat ratio engine, rulebox classifier, and quarantine gate |
+| `src/api.py` | **Serving** | FastAPI REST service with `X-API-Key` security and columnar Parquet leaderboards |
+| `tests/` | **Testing** | Automated unit & integration suite (`test_api.py` + `test_serving_routes.py`) |
+| `postman/` | **API Suite** | Portable Postman v2.1 collection (`Pokemon_TCG_FDE_v2.postman_collection.json`) & environment |
+| `Dockerfile` & `docker-compose.yml` | **Container** | One-command containerized deployment with persistent `./data` volume mount |
+| `data/raw/` | **Bronze Layer** | Raw upstream JSON snapshots (`{set_id}.json`) |
+| `data/processed/` | **Silver/Gold Layer** | Clean columnar Apache Parquet files (`{set_id}.parquet`) and `quarantine_log.json` |
 
 ---
 
-## API Reference (v2.0)
+## API Reference
 
-All `/v1/*` endpoints require the header `X-API-Key: fde-tcg-dev-key-2026` (configurable via `FDE_API_KEY`).
+All `/v1/*` endpoints require the header: `X-API-Key: fde-tcg-dev-key-2026` (configurable via `FDE_API_KEY`).
 
-| Method | Endpoint | Auth | Latency SLA | Description |
-| :--- | :--- | :---: | :---: | :--- |
-| `GET` | `/health` | Public | `< 50ms` | Liveness and version check (`v2.0.0`) |
-| `POST` | `/v1/sync/set/{set_id}?limit=130` | Required | Upstream bound | Ingests expansion cards, extracts USD market prices & mechanic tiers, and writes `{set_id}.parquet` |
-| `GET` | `/v1/cards?set_id=sv03&mechanic_tier=ex` | Required | `< 250ms` | Queries Parquet store with `primary_type`, `mechanic_tier`, `min_hp`, and `min_price_usd` filters |
-| `GET` | `/v1/sets/{set_id}/market-leaders` | Required | `< 250ms` | Ranks highest-valued cards in USD and computes average/max prices across mechanic tiers |
-| `GET` | `/v1/sets/{set_id}/combat-leaders` | Required | `< 250ms` | Ranks top heavy-hitter cards by `max_attack_damage` and `damage_per_energy_ratio` |
-| `GET` | `/v1/sets/{set_id}/analytics` | Required | `< 250ms` | Computes rarity distribution, mechanic tier counts, mean HP by type, and top damage-per-HP cards |
-| `GET` | `/v1/quarantine` | Required | `< 100ms` | Returns rejected card payloads alongside exact Pydantic/domain failure reasons |
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Public | Liveness and service version check (`v2.0.0`) |
+| `POST` | `/v1/sync/set/{set_id}?limit=40` | Required | Ingests expansion cards, normalizes pricing & combat metrics, and writes `{set_id}.parquet` |
+| `GET` | `/v1/cards` | Required | Filters Parquet store by `set_id`, `primary_type`, `mechanic_tier`, `min_hp`, and `min_price_usd` |
+| `GET` | `/v1/sets/{set_id}/analytics` | Required | Aggregates rarity counts, mean HP, and average USD valuation by elemental type and rulebox tier |
+| `GET` | `/v1/sets/{set_id}/market-leaders` | Required | Ranks top cards by secondary-market USD valuation and `price_per_hp_usd` |
+| `GET` | `/v1/sets/{set_id}/combat-leaders` | Required | Ranks top attackers by raw damage ceiling and `damage_per_energy_ratio` |
+| `GET` | `/v1/quarantine` | Required | Returns rejected card payloads alongside exact Pydantic validation failure reasons |
 
 ---
 
-## Live Execution Output: *Scarlet & Violet — Obsidian Flames (`sv03`)*
+## Live Benchmark Results — Scarlet & Violet: Obsidian Flames (`sv03`)
 
-Ingesting **130 cards** from the live `sv03` expansion (`POST /v1/sync/set/sv03?limit=130`) yielded **130 validated records** and **0 quarantined records**, automatically isolating all **14 `ex` rulebox cards** with live TCGplayer holofoil valuations.
+Syncing `sv03` (`POST /v1/sync/set/sv03?limit=150`) produces real secondary-market and competitive metrics:
 
-### 1. Top 10 Highest-Valued Cards (`GET /v1/sets/sv03/market-leaders`)
-
-| Rank | Card ID | Card Name | Rarity | Mechanic Tier | Market Price (USD) | Price Source |
-| :---: | :--- | :--- | :--- | :---: | :---: | :--- |
-| 1 | `sv03-125` | **Charizard ex** | Double rare | `ex` | **$5.22** | `tcgplayer:holofoil` |
-| 2 | `sv03-082` | **Clefable ex** | Double rare | `ex` | **$1.16** | `tcgplayer:holofoil` |
-| 3 | `sv03-066` | **Tyranitar ex** | Double rare | `ex` | **$1.14** | `tcgplayer:holofoil` |
-| 4 | `sv03-102` | **Houndstone ex** | Double rare | `ex` | **$0.90** | `tcgplayer:holofoil` |
-| 5 | `sv03-033` | **Victini ex** | Double rare | `ex` | **$0.90** | `tcgplayer:holofoil` |
-| 6 | `sv03-015` | **Decidueye ex** | Double rare | `ex` | **$0.90** | `tcgplayer:holofoil` |
-| 7 | `sv03-120` | **Klawf ex** | Double rare | `ex` | **$0.75** | `tcgplayer:holofoil` |
-| 8 | `sv03-042` | **Eiscue ex** | Double rare | `ex` | **$0.74** | `tcgplayer:holofoil` |
-| 9 | `sv03-079` | **Miraidon ex** | Double rare | `ex` | **$0.73** | `tcgplayer:holofoil` |
-| 10 | `sv03-096` | **Vespiquen ex** | Double rare | `ex` | **$0.73** | `tcgplayer:holofoil` |
-
-### 2. Rulebox (`ex`) Combat & Damage Leaderboard (`GET /v1/sets/sv03/combat-leaders`)
-
-| Card ID | Card Name | Tier | HP | Primary Attack | Max Damage | Market Price (USD) |
-| :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| `sv03-124` | **Koraidon ex** | `ex` | 230 | Gaia Press | **230** | $0.64 |
-| `sv03-033` | **Victini ex** | `ex` | 190 | Victory Flame | **220** | $0.90 |
-| `sv03-096` | **Vespiquen ex** | `ex` | 270 | Phantom Queen | **200** | $0.73 |
-| `sv03-125` | **Charizard ex** | `ex` | 330 | Burning Darkness | **180** | $5.22 |
-| `sv03-082` | **Clefable ex** | `ex` | 260 | Wondrous Moon | **170** | $1.16 |
-| `sv03-042` | **Eiscue ex** | `ex` | 210 | Scalding Block | **160** | $0.74 |
-| `sv03-102` | **Houndstone ex** | `ex` | 260 | Last Respects | **160** | $0.90 |
-| `sv03-066` | **Tyranitar ex** | `ex` | 340 | Lightning Rampage | **150** | $1.14 |
-| `sv03-079` | **Miraidon ex** | `ex` | 220 | Techno Turbo | **150** | $0.73 |
-| `sv03-123` | **Glimmora ex** | `ex` | 270 | Poisonous Gem | **140** | $0.63 |
-| `sv03-015` | **Decidueye ex** | `ex` | 320 | Hunting Arrow | **130** | $0.90 |
-| `sv03-120` | **Klawf ex** | `ex` | 220 | Falling Press | **100** | $0.75 |
-| `sv03-022` | **Toedscruel ex** | `ex` | 270 | Colony Rush | **80** | $0.63 |
-| `sv03-073` | **Pawmot ex** | `ex` | 300 | Zap Kick | **60** | $0.61 |
-
-### 3. Automated CI Checks (`ruff` + `pytest`)
-
-```text
-PS C:\pokemon-tcg-market-analytics-v2> py -m ruff check src/ tests/
-All checks passed!
-
-PS C:\pokemon-tcg-market-analytics-v2> py -m pytest tests/ -v
-============================= test session starts =============================
-platform win32 -- Python 3.12.2, pytest-9.2.0
-collected 4 items
-
-tests/test_api.py::test_health_endpoint PASSED                           [ 25%]
-tests/test_api.py::test_unauthorized_request_blocked PASSED              [ 50%]
-tests/test_api.py::test_validator_quarantines_corrupt_pokemon_cards PASSED [ 75%]
-tests/test_api.py::test_authorized_quarantine_endpoint PASSED            [100%]
-
-============================== 4 passed in 0.97s ==============================
+```json
+{
+  "set_id": "sv03",
+  "market_leaders": [
+    {
+      "card_id": "sv03-125",
+      "name": "Charizard ex",
+      "rarity": "Double rare",
+      "mechanic_tier": "ex",
+      "hp": 330,
+      "market_price_usd": 5.22,
+      "price_source": "tcgplayer:holofoil",
+      "price_per_hp_usd": 0.0158
+    }
+  ],
+  "combat_leaders": [
+    {
+      "card_id": "sv03-124",
+      "name": "Koraidon ex",
+      "primary_attack_name": "Gaia Press",
+      "max_attack_damage": 230,
+      "primary_attack_energy_cost": 3,
+      "damage_per_energy_ratio": 76.67
+    }
+  ]
+}
 ```
 
 ---
 
-## Local Setup & Quickstart
+## Getting Started
 
-```powershell
+### Option A — One-Command Docker Compose (Recommended)
+```bash
+git clone [https://github.com/AshutoshTembhekar/pokemon-tcg-fde-api-v2.git](https://github.com/AshutoshTembhekar/pokemon-tcg-fde-api-v2.git)
+cd pokemon-tcg-fde-api-v2
+docker compose up --build
+```
+
+### Option B — Local Setup & Execution
+```bash
 # 1. Install dependencies
 py -m pip install -r requirements.txt
 
@@ -180,21 +126,16 @@ py -m pip install -r requirements.txt
 py -m ruff check src/ tests/
 py -m pytest tests/ -v
 
-# 3. Launch FastAPI server (Swagger UI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs))
+# 3. Launch the FastAPI v2.0 server (Swagger UI at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs))
 py -m uvicorn src.api:app --reload --port 8000
-
-# 4. Sync Obsidian Flames (sv03) and query market & combat leaderboards
-curl -X POST "[http://127.0.0.1:8000/v1/sync/set/sv03?limit=130](http://127.0.0.1:8000/v1/sync/set/sv03?limit=130)" -H "X-API-Key: fde-tcg-dev-key-2026"
-curl -X GET "[http://127.0.0.1:8000/v1/sets/sv03/market-leaders](http://127.0.0.1:8000/v1/sets/sv03/market-leaders)" -H "X-API-Key: fde-tcg-dev-key-2026"
-curl -X GET "[http://127.0.0.1:8000/v1/sets/sv03/combat-leaders](http://127.0.0.1:8000/v1/sets/sv03/combat-leaders)" -H "X-API-Key: fde-tcg-dev-key-2026"
 ```
 
 ---
 
-## Author
+## License
+Released under the [MIT License](LICENSE).
 
+## Author
 **Ashutosh Tembhekar**  
-*Data & Analytics Professional*  
-[![GitHub](https://img.shields.io/badge/GitHub-Profile-181717?style=flat&logo=github)](https://github.com/AshutoshTembhekar)
-[![Portfolio](https://img.shields.io/badge/Portfolio-Projects-blue?style=flat&logo=buffer)](https://github.com/AshutoshTembhekar?tab=repositories)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/ashutoshtembhekar/)
+Data & Analytics Professional  
+[GitHub](https://github.com/AshutoshTembhekar) | [LinkedIn](https://www.linkedin.com/in/ashutoshtembhekar/)

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon TCG FDE API v2.0 | Market &amp; Combat Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            fdeDark: '#0f172a',
+            fdeCard: '#1e293b',
+            fdeAccent: '#38bdf8'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-fdeDark dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-fdeCard sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+            Pokémon TCG FDE API v2.0 — Market &amp; Combat Explorer
+          </h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30">
+            v2.0 · Pricing &amp; Rulebox Analytics
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          Scarlet &amp; Violet — Obsidian Flames (<code>sv03</code>) Secondary-Market Valuation, Energy Efficiency &amp; Parquet Serving
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white dark:bg-fdeAccent dark:text-slate-950 transition">
+          Light Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Market Leader (USD)</p>
+        <p class="text-2xl sm:text-3xl font-bold mt-2 text-amber-500">$5.22</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Charizard ex (<code>sv03-125</code>) &middot; Holofoil</p>
+      </div>
+
+      <div class="bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peak Raw Damage</p>
+        <p class="text-2xl sm:text-3xl font-bold mt-2 text-rose-500">230 DMG</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Koraidon ex (<code>sv03-124</code>) &middot; Gaia Press</p>
+      </div>
+
+      <div class="bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peak Energy Efficiency</p>
+        <p class="text-2xl sm:text-3xl font-bold mt-2 text-sky-600 dark:text-fdeAccent">90.0 DMG/E</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Charizard ex &middot; 180 DMG / 2 Energy</p>
+      </div>
+
+      <div class="bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pipeline Integrity</p>
+        <p class="text-2xl sm:text-3xl font-bold mt-2 text-emerald-500">7 / 7 Tests</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Parquet Serving &middot; <code>X-API-Key</code> Guard</p>
+      </div>
+    </section>
+
+    <!-- Interactive Endpoint Simulator (GET /v1/cards) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Interactive Endpoint Simulator: <code class="text-sky-600 dark:text-fdeAccent">GET /v1/cards</code>
+            </h2>
+            <p id="queryPreview" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
+              GET /v1/cards?set_id=sv03&amp;min_price_usd=0.00
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="tierFilter" class="rounded-lg bg-slate-50 dark:bg-fdeDark border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-fdeAccent">
+              <option value="ALL">All Mechanic Tiers</option>
+              <option value="ex">Rulebox: ex</option>
+              <option value="Standard">Standard</option>
+            </select>
+            <div class="flex items-center gap-1.5 text-xs">
+              <label for="minPrice" class="text-slate-500 dark:text-slate-400">Min USD:</label>
+              <input id="minPrice" type="number" min="0" max="10" step="0.25" value="0.00" class="w-16 rounded-lg bg-slate-50 dark:bg-fdeDark border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 pr-3">Card ID</th>
+                <th class="py-2 pr-3">Name</th>
+                <th class="py-2 pr-3">Tier</th>
+                <th class="py-2 pr-3 text-right">HP</th>
+                <th class="py-2 pr-3 text-right">DMG/E</th>
+                <th class="py-2 pr-3 text-right">USD</th>
+                <th class="py-2 text-right">$/HP</th>
+              </tr>
+            </thead>
+            <tbody id="cardsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <p id="matchCount" class="text-xs text-slate-500 dark:text-slate-400"></p>
+      </div>
+
+      <!-- Market Valuation Chart -->
+      <div class="lg:col-span-5 bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col">
+        <h2 class="text-sm font-semibold mb-1">Market Valuation Leaders (USD)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ranked via <code>GET /v1/sets/sv03/market-leaders</code></p>
+        <div class="flex-1 min-h-[260px]">
+          <canvas id="marketChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pydantic v2 Quarantine Gate Tester -->
+    <section class="bg-white dark:bg-fdeCard rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Pydantic v2 Pricing &amp; Combat Validation Gate (<code>src/validator.py</code>)
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Inspect how v2.0 normalizes TCGplayer/Cardmarket pricing and quarantines malformed records
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="runValidator('valid_ex')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+            Valid Rulebox ex (Charizard ex)
+          </button>
+          <button onclick="runValidator('negative_price')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 transition">
+            Corrupt Negative Price
+          </button>
+          <button onclick="runValidator('zero_hp')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition">
+            Corrupt Zero HP
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Incoming Upstream Payload</p>
+          <pre id="validatorInput" class="p-3.5 rounded-lg bg-slate-950 text-slate-200 text-xs font-mono overflow-x-auto"></pre>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Pipeline Routing Decision</p>
+          <pre id="validatorOutput" class="p-3.5 rounded-lg bg-slate-950 text-emerald-400 text-xs font-mono overflow-x-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pt-4 pb-8">
+      Built by <strong class="text-slate-700 dark:text-slate-200">Ashutosh Tembhekar</strong> &middot;
+      <a href="https://github.com/AshutoshTembhekar/pokemon-tcg-fde-api-v2" target="_blank" class="text-sky-600 dark:text-fdeAccent hover:underline">
+        GitHub Repository
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    const SV03_CARDS = [
+      { card_id: 'sv03-125', name: 'Charizard ex',   tier: 'ex',       hp: 330, dmg_per_energy: 90.00, usd: 5.22, usd_per_hp: 0.0158 },
+      { card_id: 'sv03-135', name: 'Pidgeot ex',     tier: 'ex',       hp: 280, dmg_per_energy: 60.00, usd: 2.15, usd_per_hp: 0.0077 },
+      { card_id: 'sv03-066', name: 'Tyranitar ex',   tier: 'ex',       hp: 340, dmg_per_energy: 125.00, usd: 1.48, usd_per_hp: 0.0044 },
+      { card_id: 'sv03-156', name: 'Dragonite ex',   tier: 'ex',       hp: 330, dmg_per_energy: 70.00, usd: 1.32, usd_per_hp: 0.0040 },
+      { card_id: 'sv03-124', name: 'Koraidon ex',    tier: 'ex',       hp: 230, dmg_per_energy: 76.67, usd: 0.64, usd_per_hp: 0.0028 },
+      { card_id: 'sv03-042', name: 'Palafin',        tier: 'Standard', hp: 150, dmg_per_energy: 105.00, usd: 0.45, usd_per_hp: 0.0030 },
+      { card_id: 'sv03-027', name: 'Ninetales',      tier: 'Standard', hp: 120, dmg_per_energy: 45.00, usd: 0.35, usd_per_hp: 0.0029 },
+      { card_id: 'sv03-085', name: 'Clefable ex',    tier: 'ex',       hp: 260, dmg_per_energy: 60.00, usd: 0.52, usd_per_hp: 0.0020 },
+      { card_id: 'sv03-001', name: 'Oddish',         tier: 'Standard', hp: 60,  dmg_per_energy: 20.00, usd: 0.12, usd_per_hp: 0.0020 },
+      { card_id: 'sv03-026', name: 'Charmander',     tier: 'Standard', hp: 70,  dmg_per_energy: 30.00, usd: 0.18, usd_per_hp: 0.0026 }
+    ];
+
+    let marketChart = null;
+
+    function renderCards() {
+      const selectedTier = document.getElementById('tierFilter').value;
+      const minPrice = parseFloat(document.getElementById('minPrice').value || '0');
+
+      const tierParam = selectedTier === 'ALL' ? '' : `&mechanic_tier=${selectedTier}`;
+      document.getElementById('queryPreview').textContent =
+        `GET /v1/cards?set_id=sv03${tierParam}&min_price_usd=${minPrice.toFixed(2)}`;
+
+      const filtered = SV03_CARDS.filter(c => {
+        const tierMatch = selectedTier === 'ALL' || c.tier === selectedTier;
+        return tierMatch && c.usd >= minPrice;
+      });
+
+      const tbody = document.getElementById('cardsTableBody');
+      tbody.innerHTML = filtered.map(c => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <td class="py-2 pr-3 font-mono text-slate-500 dark:text-slate-400">${c.card_id}</td>
+          <td class="py-2 pr-3 font-semibold">${c.name}</td>
+          <td class="py-2 pr-3">
+            <span class="px-2 py-0.5 rounded font-medium ${c.tier === 'ex' ? 'bg-amber-500/15 text-amber-500' : 'bg-sky-500/15 text-sky-600 dark:text-fdeAccent'}">
+              ${c.tier}
+            </span>
+          </td>
+          <td class="py-2 pr-3 text-right font-mono">${c.hp}</td>
+          <td class="py-2 pr-3 text-right font-mono">${c.dmg_per_energy.toFixed(1)}</td>
+          <td class="py-2 pr-3 text-right font-mono font-semibold text-amber-500">$${c.usd.toFixed(2)}</td>
+          <td class="py-2 text-right font-mono text-emerald-500">$${c.usd_per_hp.toFixed(4)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('matchCount').textContent = `Showing ${filtered.length} of ${SV03_CARDS.length} benchmark Obsidian Flames records`;
+    }
+
+    function renderMarketChart() {
+      const dark = document.documentElement.classList.contains('dark');
+      const textColor = dark ? '#cbd5e1' : '#334155';
+      const gridColor = dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+
+      const top6 = [...SV03_CARDS].sort((a, b) => b.usd - a.usd).slice(0, 6);
+
+      if (marketChart) marketChart.destroy();
+      marketChart = new Chart(document.getElementById('marketChart'), {
+        type: 'bar',
+        data: {
+          labels: top6.map(c => c.name),
+          datasets: [{
+            label: 'Market Price (USD)',
+            data: top6.map(c => c.usd),
+            backgroundColor: ['#f59e0b', '#38bdf8', '#10b981', '#a855f7', '#f97316', '#64748b'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { color: textColor, callback: v => '$' + v.toFixed(2) }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function runValidator(caseType) {
+      const cases = {
+        valid_ex: {
+          input: { id: 'sv03-125', name: 'Charizard ex', category: 'Pokemon', hp: 330, types: ['Darkness'], rarity: 'Double rare', pricing: { tcgplayer: { holofoil: { marketPrice: 5.22 } } } },
+          output: { status: 'PERSISTED_TO_PARQUET', destination: 'data/processed/sv03.parquet', derived: { mechanic_tier: 'ex', damage_per_energy_ratio: 90.0, price_per_hp_usd: 0.0158 } },
+          ok: true
+        },
+        negative_price: {
+          input: { id: 'sv03-998', name: 'Corrupt Price Card', category: 'Pokemon', hp: 120, types: ['Fire'], pricing: { tcgplayer: { normal: { marketPrice: -4.50 } } } },
+          output: { status: 'QUARANTINED', destination: 'data/processed/quarantine_log.json', error: 'ValidationError: market_price_usd must be non-negative (>= 0.0)' },
+          ok: false
+        },
+        zero_hp: {
+          input: { id: 'sv03-999', name: 'Zero HP Card', category: 'Pokemon', hp: 0, types: ['Water'] },
+          output: { status: 'QUARANTINED', destination: 'data/processed/quarantine_log.json', error: 'ValidationError: Pokemon-category cards must possess positive integer hp > 0' },
+          ok: false
+        }
+      };
+
+      const selected = cases[caseType];
+      document.getElementById('validatorInput').textContent = JSON.stringify(selected.input, null, 2);
+      const outEl = document.getElementById('validatorOutput');
+      outEl.textContent = JSON.stringify(selected.output, null, 2);
+      outEl.className = `p-3.5 rounded-lg bg-slate-950 text-xs font-mono overflow-x-auto ${selected.ok ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    document.getElementById('tierFilter').addEventListener('change', renderCards);
+    document.getElementById('minPrice').addEventListener('input', renderCards);
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      e.target.textContent = html.classList.contains('dark') ? 'Light Mode' : 'Dark Mode';
+      renderMarketChart();
+    });
+
+    renderCards();
+    renderMarketChart();
+    runValidator('valid_ex');
+  </script>
+</body>
+</html>
